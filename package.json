@@ -1,0 +1,61 @@
+{
+  "name": "realdata-techstack",
+  "version": "0.1.0",
+  "description": "Find what any website is built with, from Node or the command line. Replaces code written for the deprecated wappalyzer package. Uses the Real Data Tech Stack API (paid key).",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "realdata-techstack": "bin/realdata-techstack.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/offline.test.js",
+    "test:live": "node test/live.mjs",
+    "typecheck": "tsc --noEmit --strict test/types.ts"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "wappalyzer",
+    "wappalyzer-alternative",
+    "builtwith",
+    "builtwith-alternative",
+    "tech-stack",
+    "techstack",
+    "technology-detection",
+    "technographics",
+    "website-technology",
+    "cms-detection",
+    "cli",
+    "realdata"
+  ],
+  "homepage": "https://realdatahq.com/docs/tech-stack-api?source=npm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/realdatahq/realdata-techstack.git"
+  },
+  "bugs": {
+    "url": "https://github.com/realdatahq/realdata-techstack/issues",
+    "email": "hello@realdatahq.com"
+  },
+  "author": {
+    "name": "Real Data",
+    "email": "hello@realdatahq.com",
+    "url": "https://realdatahq.com"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "@types/node": "20.17.10"
+  }
+}

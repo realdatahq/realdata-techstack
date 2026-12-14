@@ -1,0 +1,52 @@
+# Publishes to npm with a provenance attestation on every version tag (for example 0.1.0).
+# The tag must match "version" in package.json.
+# Auth: npm trusted publishing (OIDC, npm 11 from Node 24). For the very first release only,
+# before the package exists on npm, an NPM_TOKEN repository secret is used if it is set.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check tag matches package version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
+      - name: Live check (skipped when the secret is not set)
+        run: npm run test:live
+        env:
+          REALDATA_API_KEY: ${{ secrets.REALDATA_DEMO_KEY }}
+
+      - name: Publish
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
+          fi
+          npm publish --provenance --access public
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
