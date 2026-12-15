@@ -1,6 +1,6 @@
 # realdata-techstack
 
-[![realdatahq/realdata-techstack MCP server](https://glama.ai/mcp/servers/realdatahq/realdata-techstack/badges/score.svg)](https://glama.ai/mcp/servers/realdatahq/realdata-techstack)
+[![realdatahq/realdata-techstack MCP server](https://glama.ai/mcp/servers/realdatahq/realdata-techstack/badges/score.svg?v=20261215)](https://glama.ai/mcp/servers/realdatahq/realdata-techstack)
 
 Find what any website is built with, from Node, the command line or a local MCP server for AI agents: CMS, ecommerce platform, frameworks, analytics, payments, CRM, chat, CDN and hosting, each with categories and confidence.
 
