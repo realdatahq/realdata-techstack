@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (2026-12-15)
+
+* New: `require('realdata-techstack/core')` takes `wappalyzer-core` calls: `setTechnologies()`, `setCategories()`, `analyze({ url })` (returns a Promise) and `resolve(detections)` with the same item shape. Types in `core.d.ts`.
+* Docs: README and package description lead with the switch table for `wappalyzer`, `simple-wappalyzer`, `wappalyzer-core` and `builtwith`. More search keywords.
+
 ## 0.2.0 (2026-12-15)
 
 * New: `realdata-techstack mcp` runs a local MCP server over stdio with the tools `tech_stack_lookup`, `stack_changes`, `companies_using`, `key_balance` and `buy_lookups`, the same names and input schemas as the hosted server at `https://realdatahq.com/mcp`. Start it with `npx -y realdata-techstack mcp` and `REALDATA_API_KEY` in its env. Still no runtime dependencies.

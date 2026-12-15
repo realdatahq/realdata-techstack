@@ -1,7 +1,7 @@
 {
   "name": "realdata-techstack",
-  "version": "0.2.0",
-  "description": "Find what any website is built with, from Node, the command line or a local MCP server for AI agents. Replaces code written for the deprecated wappalyzer package. Uses the Real Data Tech Stack API (paid key).",
+  "version": "0.2.1",
+  "description": "Drop in replacement for the deprecated wappalyzer package (also simple-wappalyzer and wappalyzer-core calls) and for builtwith lookups: find what any website is built with from Node, the command line or a local MCP server. Uses the Real Data Tech Stack API (paid key).",
   "main": "index.js",
   "types": "index.d.ts",
   "bin": {
@@ -10,6 +10,8 @@
   "files": [
     "index.js",
     "index.d.ts",
+    "core.js",
+    "core.d.ts",
     "mcp.js",
     "bin/",
     "README.md",
@@ -27,20 +29,29 @@
   "keywords": [
     "wappalyzer",
     "wappalyzer-alternative",
+    "wappalyzer-replacement",
+    "simple-wappalyzer",
+    "wappalyzer-core",
+    "wappalyzer-api",
     "builtwith",
+    "builtwith-api",
     "builtwith-alternative",
     "tech-stack",
     "techstack",
+    "tech-stack-detection",
     "technology-detection",
-    "technographics",
+    "detect-technology",
     "website-technology",
+    "website-analyzer",
+    "technographics",
     "cms-detection",
+    "technology-lookup",
     "cli",
-    "realdata",
     "mcp",
     "mcp-server",
     "model-context-protocol",
-    "ai-agents"
+    "ai-agents",
+    "realdata"
   ],
   "homepage": "https://realdatahq.com/docs/tech-stack-api?source=npm",
   "repository": {

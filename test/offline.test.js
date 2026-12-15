@@ -167,3 +167,33 @@ test('cli usage and --native', async () => {
   assert.strictEqual(JSON.parse((await cli(['usage'], env)).stdout).limit, 1000);
   assert.strictEqual(JSON.parse((await cli(['--native', 'www.example.com'], env)).stdout).domain, 'example.com');
 });
+
+test('wappalyzer-core style: setTechnologies, await analyze, resolve', async () => {
+  const Core = require('../core');
+  Core.setTechnologies({});
+  Core.setCategories({});
+  const detections = await Core.analyze(
+    { url: 'https://shop.example.com', html: '<div>', headers: { server: ['nginx'] } },
+    { apiKey: 'rd_test', baseUrl: base }
+  );
+  const results = Core.resolve(detections);
+  assert.strictEqual(results.length, 1);
+  const t = results[0];
+  assert.strictEqual(t.name, 'Shopify');
+  assert.strictEqual(t.version, '2.0');
+  assert.strictEqual(t.lastUrl, 'https://shop.example.com');
+  assert.deepStrictEqual(t.categories, [{ id: 6, slug: 'ecommerce', name: 'Ecommerce' }]);
+  for (const k of ['description', 'icon', 'website', 'pricing', 'cpe', 'rootPath']) assert.ok(k in t);
+  assert.strictEqual(hits[0].query.urls, 'https://shop.example.com');
+});
+
+test('wappalyzer-core style: configure() defaults, errors and a forgotten await', async () => {
+  const Core = require('../core');
+  Core.configure({ apiKey: 'rd_test', baseUrl: base });
+  // wappalyzer-core passes a technologies array as the second argument: ignored, defaults used.
+  assert.strictEqual(Core.resolve(await Core.analyze({ url: 'example.com' }, [])).length, 1);
+  await assert.rejects(Core.analyze({ url: 'https://bad.example' }), (e) => e instanceof RealDataError && /Unreachable/.test(e.message));
+  await assert.rejects(Core.analyze({ html: '<html>' }), (e) => e.code === 'bad_input');
+  assert.throws(() => Core.resolve(Core.analyze({ url: 'example.com' }).catch(() => {})), /await/);
+  Core.configure({});
+});

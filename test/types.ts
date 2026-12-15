@@ -14,3 +14,15 @@ async function main(): Promise<void> {
 }
 
 void main;
+
+import WappalyzerCore = require('../core');
+
+async function core(): Promise<void> {
+  WappalyzerCore.setTechnologies({});
+  WappalyzerCore.setCategories({});
+  const detections = await WappalyzerCore.analyze({ url: 'https://example.com', html: '<html>' });
+  const results: WappalyzerCore.Technology[] = WappalyzerCore.resolve(detections);
+  console.log(results.map((t) => t.categories.map((c) => c.name)));
+}
+
+void core;
