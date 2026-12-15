@@ -72,14 +72,25 @@ class Client {
   }
 
   request(path, query) {
-    const run = () => this._send(path, query);
+    return this._enqueue(() => this._send(path, query));
+  }
+
+  /**
+   * POST a JSON body (used for Real Data's hosted MCP endpoint). Not retried, since a POST can charge
+   * lookups or create a checkout. Sends the key when there is one; does not require it.
+   */
+  post(path, body, headers = {}) {
+    return this._enqueue(() => this._send(path, null, { method: 'POST', payload: body, headers, requireKey: false, retries: 0 }));
+  }
+
+  _enqueue(run) {
     const p = this._queue.then(run, run);
     this._queue = p.catch(() => {});
     return p;
   }
 
-  async _send(path, query) {
-    this._requireKey();
+  async _send(path, query, { method = 'GET', payload, headers = {}, requireKey = true, retries = this.maxRetries } = {}) {
+    if (requireKey) this._requireKey();
     const url = new URL(this.baseUrl + path);
     for (const [k, v] of Object.entries(query || {})) {
       if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
@@ -91,16 +102,20 @@ class Client {
       let res;
       try {
         res = await fetch(url, {
+          method,
           headers: {
-            'x-api-key': this.apiKey,
+            ...(this.apiKey ? { 'x-api-key': this.apiKey } : {}),
             accept: 'application/json',
             'user-agent': `realdata-techstack-node/${VERSION}`,
+            ...(payload !== undefined ? { 'content-type': 'application/json' } : {}),
+            ...headers,
           },
+          body: payload !== undefined ? JSON.stringify(payload) : undefined,
           signal: ctrl.signal,
         });
       } catch (e) {
         clearTimeout(timer);
-        if (attempt < this.maxRetries) {
+        if (attempt < retries) {
           attempt += 1;
           await sleep(500 * 2 ** attempt);
           continue;
@@ -116,15 +131,23 @@ class Client {
         body = text;
       }
       if (res.ok) return body;
-      if ((res.status === 429 || res.status >= 500) && attempt < this.maxRetries) {
+      // Real Data errors look like { error: { code, message } }; older shapes are { message } or { error: "code" }.
+      const err = body && typeof body.error === 'object' && body.error ? body.error : null;
+      const code = (err && err.code) || (body && typeof body.error === 'string' && body.error) || (body && body.code) || null;
+      // An empty balance or a daily cap will not clear by waiting, so those 429s are not retried.
+      const final = code === 'quota_exhausted' || code === 'too_many_checkouts';
+      if ((res.status === 429 || res.status >= 500) && !final && attempt < retries) {
         attempt += 1;
         const retryAfter = Number(res.headers.get('retry-after'));
         await sleep(retryAfter > 0 ? retryAfter * 1000 : 500 * 2 ** attempt);
         continue;
       }
-      const message = (body && (body.message || body.error_description || body.error)) || `HTTP ${res.status}`;
-      const code = (body && typeof body.error === 'string' && body.error) || (body && body.code) || null;
-      const hint = res.status === 401 || res.status === 403 || res.status === 402 ? ` Lookup packs: ${PACKS_URL}` : '';
+      const message =
+        (err && err.message) ||
+        (body && typeof body === 'object' && (body.message || body.error_description || (typeof body.error === 'string' && body.error))) ||
+        `HTTP ${res.status}`;
+      const needsHint = (res.status === 401 || res.status === 403 || res.status === 402) && !/#packs/.test(message);
+      const hint = needsHint ? ` Lookup packs: ${PACKS_URL}` : '';
       throw new RealDataError(`${message}${hint}`, { status: res.status, code, body });
     }
   }
@@ -261,3 +284,4 @@ module.exports.lookup = lookup;
 module.exports.usage = usage;
 module.exports.toDomain = toDomain;
 module.exports.PACKS_URL = PACKS_URL;
+module.exports.VERSION = VERSION;

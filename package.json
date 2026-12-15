@@ -1,7 +1,7 @@
 {
   "name": "realdata-techstack",
-  "version": "0.1.0",
-  "description": "Find what any website is built with, from Node or the command line. Replaces code written for the deprecated wappalyzer package. Uses the Real Data Tech Stack API (paid key).",
+  "version": "0.2.0",
+  "description": "Find what any website is built with, from Node, the command line or a local MCP server for AI agents. Replaces code written for the deprecated wappalyzer package. Uses the Real Data Tech Stack API (paid key).",
   "main": "index.js",
   "types": "index.d.ts",
   "bin": {
@@ -10,13 +10,15 @@
   "files": [
     "index.js",
     "index.d.ts",
+    "mcp.js",
     "bin/",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test test/offline.test.js",
-    "test:live": "node test/live.mjs",
+    "test": "node --test test/offline.test.js test/mcp.test.js",
+    "test:live": "node test/live.mjs && node test/mcp-live.mjs",
     "typecheck": "tsc --noEmit --strict test/types.ts"
   },
   "engines": {
@@ -34,7 +36,11 @@
     "website-technology",
     "cms-detection",
     "cli",
-    "realdata"
+    "realdata",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai-agents"
   ],
   "homepage": "https://realdatahq.com/docs/tech-stack-api?source=npm",
   "repository": {

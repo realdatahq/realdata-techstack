@@ -1,6 +1,6 @@
 # realdata-techstack
 
-Find what any website is built with, from Node or the command line: CMS, ecommerce platform, frameworks, analytics, payments, CRM, chat, CDN and hosting, each with categories and confidence.
+Find what any website is built with, from Node, the command line or a local MCP server for AI agents: CMS, ecommerce platform, frameworks, analytics, payments, CRM, chat, CDN and hosting, each with categories and confidence.
 
 The `wappalyzer` npm package was deprecated in August 2023 and its last release ships no code. `realdata-techstack` keeps the same calls working (`new Wappalyzer()`, `init()`, `open(url)`, `site.analyze()`, `destroy()`) and gives the same result shape, so most projects switch by changing one `require` line. Detection runs on the Real Data Tech Stack API, so there is no headless browser to install.
 
@@ -90,10 +90,69 @@ npx realdata-techstack usage
 
 The default output has the same shape as the old `wappalyzer` command. `--native` prints Real Data's own answer.
 
+## Use as an MCP server
+
+`realdata-techstack mcp` runs a local [Model Context Protocol](https://modelcontextprotocol.io) server over stdio, so Claude, Cursor and other MCP clients can look up tech stacks for you. It reads your key from `REALDATA_API_KEY` and has the same tools as Real Data's hosted MCP server:
+
+| Tool | What it does | Lookups used |
+| --- | --- | --- |
+| `tech_stack_lookup` | Technologies on one domain with evidence, first and last seen dates, monthly HTTP Archive history, SaaS accounts from DNS, email provider, SPF and DMARC | 1 |
+| `stack_changes` | Domains that removed or added a technology (for example Intercom), or every change on one domain | 10 per returned row, none for an empty answer |
+| `companies_using` | Domains that use a technology, with rank, detection, dates and a country guess | 1 per row, at most 1,000 per list |
+| `key_balance` | Lookups used and left, plus the key's private dashboard link | none |
+| `buy_lookups` | A Stripe Checkout link for a lookup pack, for a person to pay | none, works without a key |
+
+Without a key, the lookup tools answer with an error that tells the agent to call `buy_lookups` (or buy at https://realdatahq.com/tech-stack-api?source=npm#packs). After payment the page shows the key; put it in the `env` block below and restart the client.
+
+### Claude Desktop
+
+Add this to `claude_desktop_config.json` (Settings, Developer, Edit Config):
+
+```json
+{
+  "mcpServers": {
+    "realdata-techstack": {
+      "command": "npx",
+      "args": ["-y", "realdata-techstack", "mcp"],
+      "env": { "REALDATA_API_KEY": "rd_your_key" }
+    }
+  }
+}
+```
+
+### Claude Code
+
+```sh
+claude mcp add realdata-techstack --env REALDATA_API_KEY=rd_your_key -- npx -y realdata-techstack mcp
+```
+
+### Cursor
+
+Add this to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
+
+```json
+{
+  "mcpServers": {
+    "realdata-techstack": {
+      "command": "npx",
+      "args": ["-y", "realdata-techstack", "mcp"],
+      "env": { "REALDATA_API_KEY": "rd_your_key" }
+    }
+  }
+}
+```
+
+On Windows, if the client cannot start `npx`, use `"command": "cmd"` with `"args": ["/c", "npx", "-y", "realdata-techstack", "mcp"]`.
+
+The server has no dependencies and needs Node 18 or later. It speaks MCP protocol versions 2024-11-05 to 2025-11-25. It writes logs to stderr only. `tech_stack_lookup` and `stack_changes` call the REST API; `companies_using`, `key_balance` and `buy_lookups` are passed to `https://realdatahq.com/mcp`, because their answers (list rows, dashboard link, checkout link) are only served there.
+
+Prefer no local process? Point your client at the hosted server `https://realdatahq.com/mcp` with the key in the `x-api-key` header.
+
 ## Costs and limits
 
 * 1 lookup per URL with `analyze()`, `site.analyze()`, `lookup()` and the command line.
 * `usage()` uses no lookups.
+* MCP tools use the lookups shown in the table above.
 * `changes()` uses 10 lookups per returned row; an answer with no rows uses none.
 * One request at a time per key. This package queues calls on a client and retries `429` and server errors.
 
@@ -101,7 +160,7 @@ Errors are thrown as `RealDataError` with `status` and `code`. A missing key fai
 
 ## Also available
 
-* MCP server for AI agents: `https://realdatahq.com/mcp`, listed in the official MCP Registry as `com.realdatahq/tech-stack`
+* Hosted MCP server for AI agents: `https://realdatahq.com/mcp`, listed in the official MCP Registry as `com.realdatahq/tech-stack`
 * BuiltWith and Wappalyzer compatible HTTP endpoints, an OpenAPI file and bulk jobs: https://realdatahq.com/docs/tech-stack-api?source=npm
 * n8n node `n8n-nodes-realdata` and Activepieces piece `activepieces-piece-realdata`
 

@@ -71,6 +71,8 @@ declare namespace Wappalyzer {
     usage(): Promise<Usage>;
     changes(params?: Record<string, string | number | undefined>): Promise<any>;
     request(path: string, query?: Record<string, unknown>): Promise<any>;
+    /** JSON POST on the same queue. Not retried. Sends the key when there is one. */
+    post(path: string, body: unknown, headers?: Record<string, string>): Promise<any>;
   }
 
   class Site extends EventEmitter {

@@ -9,9 +9,15 @@ const HELP = `realdata-techstack ${VERSION}
 Usage:
   realdata-techstack <url or domain> [more urls] [options]
   realdata-techstack usage
+  realdata-techstack mcp
 
 Prints what each site is built with as JSON. Default output has the same
 shape as the old wappalyzer CLI: { urls, technologies }.
+
+\`realdata-techstack mcp\` runs a local MCP server on stdio with the tools
+tech_stack_lookup, stack_changes, companies_using, key_balance and
+buy_lookups. Add it to an MCP client as: npx -y realdata-techstack mcp
+with REALDATA_API_KEY in its env.
 
 Options:
   --native     Print Real Data's own answer (evidence, first and last seen
@@ -44,6 +50,10 @@ async function main(argv) {
     process.stdout.write(HELP);
     process.exitCode = 1;
     return;
+  }
+  if (args[0] === 'mcp') {
+    if (args.length > 1) throw new RealDataError(`mcp takes no more arguments, got: ${args.slice(1).join(' ')}`);
+    return require('../mcp.js').runStdio({ apiKey: opts.key });
   }
   const client = new Client({ apiKey: opts.key });
   const print = (v) => process.stdout.write(`${JSON.stringify(v, null, opts.pretty ? 2 : 0)}\n`);
