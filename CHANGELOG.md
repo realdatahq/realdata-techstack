@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-12-15)
+
+* Docs: package description and keywords name website technology detection, so npm search finds the package for those words. No code changes.
+
 ## 0.2.1 (2026-12-15)
 
 * New: `require('realdata-techstack/core')` takes `wappalyzer-core` calls: `setTechnologies()`, `setCategories()`, `analyze({ url })` (returns a Promise) and `resolve(detections)` with the same item shape. Types in `core.d.ts`.
