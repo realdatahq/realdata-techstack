@@ -1,5 +1,7 @@
 # realdata-techstack
 
+[![realdatahq/realdata-techstack MCP server](https://glama.ai/mcp/servers/realdatahq/realdata-techstack/badges/score.svg)](https://glama.ai/mcp/servers/realdatahq/realdata-techstack)
+
 Find what any website is built with, from Node, the command line or a local MCP server for AI agents: CMS, ecommerce platform, frameworks, analytics, payments, CRM, chat, CDN and hosting, each with categories and confidence.
 
 The `wappalyzer` npm package was deprecated in August 2023 and its last release ships no code. `realdata-techstack` keeps the same calls working (`new Wappalyzer()`, `init()`, `open(url)`, `site.analyze()`, `destroy()`) and gives the same result shape, so most projects switch by changing one `require` line. Detection runs on the Real Data Tech Stack API, so there is no headless browser to install.
@@ -147,6 +149,13 @@ On Windows, if the client cannot start `npx`, use `"command": "cmd"` with `"args
 The server has no dependencies and needs Node 18 or later. It speaks MCP protocol versions 2024-11-05 to 2025-11-25. It writes logs to stderr only. `tech_stack_lookup` and `stack_changes` call the REST API; `companies_using`, `key_balance` and `buy_lookups` are passed to `https://realdatahq.com/mcp`, because their answers (list rows, dashboard link, checkout link) are only served there.
 
 Prefer no local process? Point your client at the hosted server `https://realdatahq.com/mcp` with the key in the `x-api-key` header.
+
+### Try it on Glama
+
+The MCP server is listed on Glama: https://glama.ai/mcp/servers/realdatahq/realdata-techstack . There you can:
+
+* browse the server's tools and check its quality score
+* test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector) before you install anything (`buy_lookups` works without a key; the lookup tools need your `REALDATA_API_KEY`)
 
 ## Costs and limits
 
