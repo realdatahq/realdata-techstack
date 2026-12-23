@@ -2,6 +2,32 @@
 
 [![realdatahq/realdata-techstack MCP server](https://glama.ai/mcp/servers/realdatahq/realdata-techstack/badges/score.svg?v=20261215)](https://glama.ai/mcp/servers/realdatahq/realdata-techstack)
 
+Find what any website is built with, from Node, the command line or an AI agent. Pay as you go: 1,000 lookups for $3, 10,000 for $15 or 50,000 for $60, one payment, no subscription. Get a key at https://realdatahq.com/tech-stack-api?source=npm#packs ; it shows right after payment.
+
+```js
+// npm install realdata-techstack
+const { Client } = require('realdata-techstack');
+
+const stack = await new Client({ apiKey: process.env.REALDATA_API_KEY }).lookup('linear.app');
+console.log(stack.technologies.map((t) => `${t.category}: ${t.name}`));
+```
+
+The answer, cut to 2 of 13 technologies (linear.app, 23 December 2026):
+
+```json
+{
+  "domain": "linear.app",
+  "technologyCount": 13,
+  "technologies": [
+    { "name": "Next.js", "category": "JavaScript framework", "confidence": "medium", "evidence": ["page code"] },
+    { "name": "Cloudflare", "category": "CDN", "confidence": "high", "evidence": ["header server", "header cf-ray"] }
+  ],
+  "email": { "provider": "Google Workspace", "spf": { "present": true }, "dmarc": { "policy": "reject" } }
+}
+```
+
+## Replaces wappalyzer, simple-wappalyzer, wappalyzer-core and builtwith
+
 Drop in replacement for the deprecated `wappalyzer` npm package. The same calls also cover `simple-wappalyzer` and `wappalyzer-core` code, and `builtwith` style lookups: find what any website is built with, from Node, the command line or a local MCP server for AI agents. CMS, ecommerce platform, frameworks, analytics, payments, CRM, chat, CDN and hosting, each with categories and confidence.
 
 | You use | Change |
@@ -13,7 +39,7 @@ Drop in replacement for the deprecated `wappalyzer` npm package. The same calls 
 
 For the Wappalyzer style calls the result shape stays the same, so most projects switch by changing one `require` line. Detection runs on the Real Data Tech Stack API, so there is no headless browser to install and no technology rules to keep up to date.
 
-**A paid Real Data API key is needed for every lookup.** There is no trial key. Keys come with a lookup pack: 1,000 lookups for $3, 10,000 for $15 or 50,000 for $60, paid once, no subscription. Buy one at https://realdatahq.com/tech-stack-api?source=npm#packs ; the key shows right after payment.
+**A paid Real Data API key is needed for every lookup.** Keys come with a [lookup pack](https://realdatahq.com/tech-stack-api?source=npm#packs).
 
 This package is made by Real Data. It is not affiliated with or endorsed by Wappalyzer or BuiltWith; those names are used only to say what it replaces.
 
