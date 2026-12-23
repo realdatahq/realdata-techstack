@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 (2026-12-23)
+
+* README opens with the price, how to get a key, one request and a real answer. No code changes.
+
 ## 0.2.2 (2026-12-15)
 
 * Docs: package description and keywords name website technology detection, so npm search finds the package for those words. No code changes.

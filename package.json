@@ -1,6 +1,6 @@
 {
   "name": "realdata-techstack",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Drop in replacement for the deprecated wappalyzer package (also simple-wappalyzer and wappalyzer-core calls) and builtwith lookups. Detect website technology and tech stack from Node, the command line or a local MCP server. Uses the Real Data Tech Stack API (paid key).",
   "main": "index.js",
   "types": "index.d.ts",
